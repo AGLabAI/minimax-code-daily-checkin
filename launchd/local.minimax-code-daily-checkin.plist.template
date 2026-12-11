@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>@@LABEL@@</string>
+
+    <!-- 执行入口：只跑本地脚本，不调用任何大模型 -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>@@SKILL_ROOT@@/scripts/run_scheduled.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>@@SKILL_ROOT@@</string>
+
+    <!-- 每天固定时间触发（本地时区） -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>@@HOUR@@</integer>
+        <key>Minute</key>
+        <integer>@@MINUTE@@</integer>
+    </dict>
+
+    <!-- 补签：登录后 / 错过时间点后立即补跑一次（内部按自然日去重）
+         注意：RunAtLoad=true 意味着 launchctl bootstrap / reload 会**立即
+         触发一次真实执行**（可能真实领取积分）。 -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <false/>
+
+    <!-- 降低优先级，避免与其它任务争抢资源 -->
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>Nice</key>
+    <integer>5</integer>
+
+    <key>StandardOutPath</key>
+    <string>@@LOG_DIR@@/minimax-code-daily-checkin.launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>@@LOG_DIR@@/minimax-code-daily-checkin.launchd.err.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>LANG</key>
+        <string>zh_CN.UTF-8</string>
+        <!-- 归属标记：install/uninstall/pause/resume 依据它判断该任务
+             是否属于当前 Skill 目录，避免覆盖或卸载其它安装实例。 -->
+        <key>MINIMAX_CHECKIN_SKILL_ROOT</key>
+        <string>@@SKILL_ROOT@@</string>
+        <!-- 路径契约固化：把安装时解析出的路径写进任务环境，
+             保证「手动执行 / 定时执行 / Terminal 降级」三者用同一套路径。
+             这里只放**路径**，不含任何凭据、收件人或 Token。 -->
+        <key>MINIMAX_CHECKIN_HOME</key>
+        <string>@@CHECKIN_HOME@@</string>
+        <key>MINIMAX_CHECKIN_STATE_DIR</key>
+        <string>@@STATE_DIR@@</string>
+        <key>MINIMAX_CHECKIN_LOG_DIR</key>
+        <string>@@LOG_DIR@@</string>
+        <key>MINIMAX_CHECKIN_CONFIG</key>
+        <string>@@CONFIG_FILE@@</string>
+        <key>MINIMAX_CHECKIN_PYTHON</key>
+        <string>@@PYTHON@@</string>
+    </dict>
+</dict>
+</plist>

@@ -1,0 +1,11 @@
+# 本地生效配置（由 config/config.example.json 复制而来，含个人配置）
+config/config.json
+# 旧版本遗留的 Terminal 专用窗口配置（转发功能已移除；uninstall.sh 会清理）
+config/minimax-checkin.terminal
+# 本地编译产物
+scripts/vision_ocr
+__pycache__/
+*.pyc
+.DS_Store
+runtime/
+logs/

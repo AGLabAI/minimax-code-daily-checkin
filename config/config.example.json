@@ -1,0 +1,61 @@
+{
+  "_comment": "示例配置：复制为 config/config.json 后按需修改。所有字段都可以删掉——删掉即使用内置默认值（默认值不依赖任何个人路径）。",
+
+  "app_bundle_id": "com.minimax.agent.cn",
+  "app_name": "MiniMax Code",
+  "_comment_app": "客户端 bundle id。若你的客户端不是这个 id，改这里；也可改用 app_bundle_ids 列出多个候选。",
+
+  "schedule_time": "00:01",
+  "_comment_schedule": "每天执行的本地时间 HH:MM。用 scripts/set_time.sh 修改。",
+
+  "max_retries": 2,
+  "retry_backoff_seconds": [
+    30,
+    60
+  ],
+  "_comment_retry": "临时故障的最大重试次数与退避秒数。登录失效/界面变化/权限不足等确定性错误不重试。",
+
+  "ui": {
+    "_comment": "界面识别参数。user_menu_label 留空即自动识别左下角账户区块；menu_item_label 为客户端「每日签到」菜单项文案。",
+    "user_menu_label": "",
+    "menu_item_label": "每日签到",
+    "menu_wait_seconds": 6,
+    "panel_wait_seconds": 12,
+    "poll_seconds": 0.8,
+    "prefer_official_daemon": true,
+    "official_daemon_socket": "~/Library/Caches/minimax-computer-use/minimax-computer-use.sock",
+    "ax_max_elements": 2000,
+    "ocr_keep_images": false
+  },
+  "_comment_ui_ocr": "ocr_keep_images：是否保留 OCR 截图。**强烈建议保持 false** —— OCR 需要整窗截图，必然包含窗口里其它内容（如会话正文）；默认在识别完成后立即删除。",
+
+  "notify": {
+    "_comment": "通知完全可选，默认关闭。platform 可选 none / webhook / imessage / hermes。收件人、地址、凭据一律写在这里或用环境变量，不要写进代码。",
+    "enabled": false,
+    "platform": "none",
+    "attempts": 2,
+    "webhook": {
+      "_comment": "通用 HTTP POST（JSON）。也可用环境变量 MINIMAX_CHECKIN_NOTIFY_WEBHOOK_URL 提供地址。",
+      "url": "",
+      "method": "POST",
+      "headers": {}
+    },
+    "imessage": {
+      "_comment": "通过 macOS「信息」App 发送，需要给终端/脚本授权自动化权限。也可用环境变量 MINIMAX_CHECKIN_NOTIFY_IMESSAGE_TARGET。",
+      "target": ""
+    },
+    "hermes": {
+      "_comment": "复用外部 Hermes CLI + 通道目录（如 bluebubbles 平台）。binary/channel_directory/target 均需自行填写。",
+      "binary": "",
+      "channel_directory": "",
+      "platform": "bluebubbles",
+      "target": "",
+      "port_candidates": [
+        8646,
+        8647,
+        8648,
+        8649
+      ]
+    }
+  }
+}
